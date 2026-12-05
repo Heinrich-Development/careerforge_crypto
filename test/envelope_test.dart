@@ -130,6 +130,34 @@ void main() {
       expect(opened, message);
     });
 
+    test('a journal entry opens under the id it was sealed for', () async {
+      final domain = EnvelopeDomain.forEntity(
+        EnvelopeDomain.journalEntry,
+        '00000007-0000-4000-8000-000000000001',
+      );
+      final opened = await Envelope.open(
+        engine: engine,
+        key: key,
+        envelope: await seal(domain: domain),
+        domain: domain,
+      );
+      expect(opened, message);
+    });
+
+    test('a journal document opens under the id it was sealed for', () async {
+      final domain = EnvelopeDomain.forEntity(
+        EnvelopeDomain.journalDocument,
+        '00000008-0000-4000-8000-000000000001',
+      );
+      final opened = await Envelope.open(
+        engine: engine,
+        key: key,
+        envelope: await seal(domain: domain),
+        domain: domain,
+      );
+      expect(opened, message);
+    });
+
     test('refuses the wrong key', () async {
       expect(
         Envelope.open(

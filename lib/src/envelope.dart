@@ -261,6 +261,26 @@ abstract final class EnvelopeDomain {
   ///
   /// Sealed under [forEntity] like a draft, and for the same reason.
   static const String letter = 'letter';
+
+  /// One journal entry: what the person wrote down, which kind of note it
+  /// is, the date it happened, the role it belongs to, its tags and the CV
+  /// bullets it has been turned into.
+  ///
+  /// The role link is sealed content rather than a plaintext column, unlike
+  /// a letter's links above: beside a timestamp, a visible link would say
+  /// which employer a person was writing about and when.
+  ///
+  /// Sealed under [forEntity] like a letter, and for the same reason.
+  static const String journalEntry = 'journal.entry';
+
+  /// One journal document: a review template's questions, or a drafted
+  /// review with its period, its answers and the entries each answer cites.
+  ///
+  /// Which of the two it is, and the role a review is for, are sealed
+  /// content rather than plaintext columns, for [journalEntry]'s reason.
+  ///
+  /// Sealed under [forEntity] like a journal entry, and for the same reason.
+  static const String journalDocument = 'journal.document';
 }
 
 /// [count] cryptographically random bytes.

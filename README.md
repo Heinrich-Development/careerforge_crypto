@@ -37,8 +37,8 @@ something I still want to add.
 ## Threat model
 
 **Encrypted data.** Everything a person writes: contact details, work
-history, skills, the photo, drafts, cover letters, the application board and
-the pasted job ads. All of it is stored as AES-256-GCM ciphertext under a key
+history, skills, the photo, drafts, cover letters, journal entries, the
+application board and the pasted job ads. All of it is stored as AES-256-GCM ciphertext under a key
 the server never sees.
 
 **Visible metadata.** Row ids and the links between them, ordering,
