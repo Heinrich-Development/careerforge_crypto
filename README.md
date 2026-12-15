@@ -138,9 +138,15 @@ verifier is sent, during a reset.
 
 A passkey is a third way to the same `userKey`. Its secret comes from the
 authenticator, not from anything typed, so there is no Argon2id: the PRF
-output is already 32 bytes of key material, scoped by the authenticator to
-this site and released only after user verification. The server stores the
-wrap for each passkey, and it does not open without the device.
+output is already 32 bytes of key material, released only after user
+verification. The server stores the wrap for each passkey, and it does not
+open without the device.
+
+The authenticator scopes the secret to a domain, not to one page: any host
+under `careerforge.app` can ask for it, and gets the same output. A page there
+would still need the person to verify and a copy of the wrap, which only a
+signed-in request returns. So every host under the domain is part of what has to
+be trusted, not only the one the app is on.
 
 The salt is a constant rather than random. The browser needs it before anyone
 knows which passkey will answer, and it is not what keeps two passkeys apart:

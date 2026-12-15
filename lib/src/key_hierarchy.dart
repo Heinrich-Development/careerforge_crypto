@@ -142,9 +142,10 @@ abstract final class KeyHierarchy {
   /// cipher directly and a second use of it would get a key of its own.
   ///
   /// The authenticator only produces the output after the person verifies
-  /// (fingerprint, face, device PIN), and only for this site, so nothing the
-  /// server holds leads to it: the server keeps the wrap, and it does not
-  /// open without the device.
+  /// (fingerprint, face, device PIN), so nothing the server holds leads to
+  /// it: the server keeps the wrap, and it does not open without the device.
+  /// It answers pages on the passkey's domain and on any subdomain of it, so
+  /// every one of those hosts has to be trusted as this one is.
   static Uint8List derivePasskeyEncKey(Uint8List prfOutput) {
     if (prfOutput.length != passkeyPrfOutputLength) {
       throw const CryptoFormatException('A PRF output must be 32 bytes.');
