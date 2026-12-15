@@ -66,8 +66,9 @@ There is one limitation no format can remove: the frontend itself still
 needs to be trusted. A browser app is only as trustworthy as the code it is
 served, and a malicious bundle could read what the person types. This
 package lets the format be checked independently of the bundle, which is as
-far as a format can go. A security page with the full picture is coming at
-careerforge.app.
+far as a format can go. The full picture, including the threat model and the
+list of subprocessors, is on the
+[security page](https://careerforge.app/security/).
 
 ## Key hierarchy
 
