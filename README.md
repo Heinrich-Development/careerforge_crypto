@@ -148,6 +148,10 @@ would still need the person to verify and a copy of the wrap, which only a
 signed-in request returns. So every host under the domain is part of what has to
 be trusted, not only the one the app is on.
 
+The same prompt can also sign a challenge from the server, which is how a
+passkey signs in with nothing typed. The signature goes to the server and the
+PRF output does not.
+
 The salt is a constant rather than random. The browser needs it before anyone
 knows which passkey will answer, and it is not what keeps two passkeys apart:
 the authenticator keys the PRF with a secret of its own for each credential,
