@@ -121,6 +121,31 @@ groups of four. Parsing ignores case and separators, and reads `I` and `L`
 as `1` and `O` as `0`. The code itself never leaves the device; only the
 verifier is sent, during a reset.
 
+## Passkeys
+
+```text
+  prfSalt ........... 32 random bytes per passkey, stored beside its wrap
+        |
+        |  WebAuthn PRF extension, evaluated by the authenticator after the
+        |  person verifies (fingerprint, face, device PIN)
+        v
+  prfOutput (32 bytes, never stored, never sent)
+        |
+        +-- HKDF-Expand "careerforge.passkey.enc" --> encKey
+                                                      wraps the userKey
+```
+
+A passkey is a third way to the same `userKey`. Its secret comes from the
+authenticator, not from anything typed, so there is no Argon2id: the PRF
+output is already 32 bytes of key material, scoped by the authenticator to
+this site and released only after user verification. The server stores the
+salt and the wrap for each passkey, and neither opens without the device.
+Each passkey has its own salt, so two passkeys on one authenticator still
+get unrelated keys, and removing one leaves the others working.
+
+The name a person gives a passkey is sealed like everything else they write,
+under `EnvelopeDomain.passkeyName` bound to the credential id.
+
 ## Envelope format
 
 ```text

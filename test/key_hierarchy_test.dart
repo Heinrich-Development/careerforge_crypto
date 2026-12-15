@@ -243,4 +243,71 @@ void main() {
       );
     });
   });
+
+  group('passkeys', () {
+    final prf = Uint8List.fromList(List.generate(32, (i) => i));
+
+    test('pins the cross-implementation vector', () {
+      // Checked against an independent HKDF-Expand (one HMAC-SHA256 block
+      // over the info and 0x01). If it changes, every passkey stops opening
+      // its account.
+      expect(
+        bytesToHex(KeyHierarchy.derivePasskeyEncKey(prf)),
+        '55477939e9c214999c20c37130a461a773fa86a263fc7cf5de374f1024fa3d9b',
+      );
+    });
+
+    test('gives a different key from the password split of the same bytes, '
+        'so a PRF output can never stand in for a master key', () {
+      expect(
+        bytesToHex(KeyHierarchy.derivePasskeyEncKey(prf)),
+        isNot(bytesToHex(KeyHierarchy.deriveEncKey(prf))),
+      );
+    });
+
+    test('refuses an output that is not 32 bytes', () {
+      expect(
+        () => KeyHierarchy.derivePasskeyEncKey(Uint8List(16)),
+        throwsA(isA<CryptoFormatException>()),
+      );
+    });
+
+    test('wraps and unwraps the user key under its own domain only', () async {
+      final userKey = KeyHierarchy.generateUserKey();
+      final encKey = KeyHierarchy.derivePasskeyEncKey(prf);
+      final wrapped = await KeyHierarchy.wrapUserKey(
+        engine: engine,
+        encKey: encKey,
+        userKey: userKey,
+        domain: EnvelopeDomain.passkeyWrap,
+      );
+      expect(
+        await KeyHierarchy.unwrapUserKey(
+          engine: engine,
+          encKey: encKey,
+          wrapped: wrapped,
+          domain: EnvelopeDomain.passkeyWrap,
+        ),
+        userKey,
+      );
+      await expectLater(
+        KeyHierarchy.unwrapUserKey(
+          engine: engine,
+          encKey: encKey,
+          wrapped: wrapped,
+        ),
+        throwsA(isA<DecryptionFailure>()),
+        reason: 'a passkey wrap must not open as a password wrap',
+      );
+    });
+
+    test('a fresh salt per passkey', () {
+      final a = KeyHierarchy.generatePasskeySalt();
+      expect(a, hasLength(KeyHierarchy.passkeySaltLength));
+      expect(
+        bytesToHex(a),
+        isNot(bytesToHex(KeyHierarchy.generatePasskeySalt())),
+      );
+    });
+  });
 }

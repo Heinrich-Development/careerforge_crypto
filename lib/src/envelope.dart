@@ -131,9 +131,16 @@ abstract final class EnvelopeDomain {
   /// The user key, wrapped by the key derived from a recovery code.
   static const String recoveryWrap = 'key.wrap.recovery';
 
-  /// The user key, wrapped by a WebAuthn PRF secret. Reserved: nothing
-  /// writes one yet.
+  /// The user key, wrapped by the key a passkey's PRF output derives
+  /// (`KeyHierarchy.derivePasskeyEncKey`). One per passkey; each has its own
+  /// salt and so its own key, so the bare domain is enough.
   static const String passkeyWrap = 'key.wrap.passkey';
+
+  /// The name a person gave one passkey ("MacBook", "Phone"). Something they
+  /// wrote, so it is sealed like everything else they write. Sealed under
+  /// [forEntity] with the passkey's credential id, base64url, so a name moved
+  /// onto another passkey's row fails to open.
+  static const String passkeyName = 'key.passkey.name';
 
   /// The account's portable preferences, whole.
   ///

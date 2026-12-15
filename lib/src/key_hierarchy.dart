@@ -109,6 +109,38 @@ abstract final class KeyHierarchy {
   static Uint8List generateUserKey({Random? random}) =>
       randomBytes(keyLength, random: random);
 
+  /// HKDF label for the key a passkey's PRF output becomes. A storage
+  /// identifier, like [_encInfo]: changing it makes every passkey wrap
+  /// unopenable.
+  static const String _passkeyInfo = 'careerforge.passkey.enc';
+
+  /// Bytes in a passkey's PRF salt, and in the PRF output it yields.
+  static const int passkeySaltLength = 32;
+
+  /// The key that wraps the user key for one passkey, from the secret its
+  /// authenticator returns through the WebAuthn PRF extension.
+  ///
+  /// No Argon2id, for the recovery code's reason: the PRF output is 32 bytes
+  /// from the authenticator's own secret, so there is no low entropy to
+  /// stretch. HKDF still runs over it, so the raw PRF output never keys a
+  /// cipher directly and a second use of it would get a key of its own.
+  ///
+  /// The authenticator only produces the output after the person verifies
+  /// (fingerprint, face, device PIN), and only for this site, so nothing the
+  /// server holds leads to it: the server keeps the salt and the wrap, and
+  /// neither opens without the device.
+  static Uint8List derivePasskeyEncKey(Uint8List prfOutput) {
+    if (prfOutput.length != passkeySaltLength) {
+      throw const CryptoFormatException('A PRF output must be 32 bytes.');
+    }
+    return hkdfExpand(prk: prfOutput, info: _passkeyInfo, length: keyLength);
+  }
+
+  /// A fresh PRF salt for one passkey. Per passkey rather than per account,
+  /// so two passkeys on one authenticator still get unrelated keys.
+  static Uint8List generatePasskeySalt({Random? random}) =>
+      randomBytes(passkeySaltLength, random: random);
+
   /// A fresh per-account KDF salt.
   static Uint8List generateSalt({Random? random}) =>
       randomBytes(saltLength, random: random);
