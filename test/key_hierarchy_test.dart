@@ -301,12 +301,12 @@ void main() {
       );
     });
 
-    test('a fresh salt per passkey', () {
-      final a = KeyHierarchy.generatePasskeySalt();
-      expect(a, hasLength(KeyHierarchy.passkeySaltLength));
+    test('pins the PRF salt', () {
+      // SHA-256 of "careerforge.passkey.prf". If it changes, every passkey
+      // gives a different output and stops opening its account.
       expect(
-        bytesToHex(a),
-        isNot(bytesToHex(KeyHierarchy.generatePasskeySalt())),
+        bytesToHex(KeyHierarchy.passkeyPrfSalt()),
+        '2baefd683cb8502656f3ded0fc47bc1a982e9fd17d47ce900b8948a2fc69937f',
       );
     });
   });

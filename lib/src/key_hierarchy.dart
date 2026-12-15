@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
+
 import 'crypto_engine.dart';
 import 'envelope.dart';
 import 'hkdf.dart';
@@ -114,8 +116,22 @@ abstract final class KeyHierarchy {
   /// unopenable.
   static const String _passkeyInfo = 'careerforge.passkey.enc';
 
-  /// Bytes in a passkey's PRF salt, and in the PRF output it yields.
-  static const int passkeySaltLength = 32;
+  /// Bytes in the PRF output an authenticator returns.
+  static const int passkeyPrfOutputLength = 32;
+
+  /// What every passkey's PRF is evaluated over: SHA-256 of
+  /// `careerforge.passkey.prf`. A storage identifier: changing it makes every
+  /// passkey wrap unopenable.
+  ///
+  /// One value for every account and passkey, because the browser has to be
+  /// told it before anybody knows which passkey will answer: a per-passkey
+  /// salt can only be asked for by credential id, which rules out signing in
+  /// with a passkey alone. It costs nothing. The PRF is keyed by a secret each
+  /// credential keeps to itself, so two passkeys give unrelated outputs over
+  /// the same input.
+  static Uint8List passkeyPrfSalt() => Uint8List.fromList(
+    sha256.convert(utf8.encode('careerforge.passkey.prf')).bytes,
+  );
 
   /// The key that wraps the user key for one passkey, from the secret its
   /// authenticator returns through the WebAuthn PRF extension.
@@ -127,19 +143,14 @@ abstract final class KeyHierarchy {
   ///
   /// The authenticator only produces the output after the person verifies
   /// (fingerprint, face, device PIN), and only for this site, so nothing the
-  /// server holds leads to it: the server keeps the salt and the wrap, and
-  /// neither opens without the device.
+  /// server holds leads to it: the server keeps the wrap, and it does not
+  /// open without the device.
   static Uint8List derivePasskeyEncKey(Uint8List prfOutput) {
-    if (prfOutput.length != passkeySaltLength) {
+    if (prfOutput.length != passkeyPrfOutputLength) {
       throw const CryptoFormatException('A PRF output must be 32 bytes.');
     }
     return hkdfExpand(prk: prfOutput, info: _passkeyInfo, length: keyLength);
   }
-
-  /// A fresh PRF salt for one passkey. Per passkey rather than per account,
-  /// so two passkeys on one authenticator still get unrelated keys.
-  static Uint8List generatePasskeySalt({Random? random}) =>
-      randomBytes(passkeySaltLength, random: random);
 
   /// A fresh per-account KDF salt.
   static Uint8List generateSalt({Random? random}) =>

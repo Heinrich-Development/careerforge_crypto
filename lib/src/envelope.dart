@@ -132,8 +132,8 @@ abstract final class EnvelopeDomain {
   static const String recoveryWrap = 'key.wrap.recovery';
 
   /// The user key, wrapped by the key a passkey's PRF output derives
-  /// (`KeyHierarchy.derivePasskeyEncKey`). One per passkey; each has its own
-  /// salt and so its own key, so the bare domain is enough.
+  /// (`KeyHierarchy.derivePasskeyEncKey`). One per passkey; each holds its
+  /// own secret and so gives its own key, so the bare domain is enough.
   static const String passkeyWrap = 'key.wrap.passkey';
 
   /// The name a person gave one passkey ("MacBook", "Phone"). Something they

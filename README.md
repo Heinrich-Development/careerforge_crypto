@@ -125,8 +125,8 @@ verifier is sent, during a reset.
 ## Passkeys
 
 ```text
-  prfSalt ........... 32 random bytes per passkey, stored beside its wrap
-        |
+  prfSalt ........... SHA-256("careerforge.passkey.prf"), the same for
+        |             every passkey
         |  WebAuthn PRF extension, evaluated by the authenticator after the
         |  person verifies (fingerprint, face, device PIN)
         v
@@ -140,9 +140,13 @@ A passkey is a third way to the same `userKey`. Its secret comes from the
 authenticator, not from anything typed, so there is no Argon2id: the PRF
 output is already 32 bytes of key material, scoped by the authenticator to
 this site and released only after user verification. The server stores the
-salt and the wrap for each passkey, and neither opens without the device.
-Each passkey has its own salt, so two passkeys on one authenticator still
-get unrelated keys, and removing one leaves the others working.
+wrap for each passkey, and it does not open without the device.
+
+The salt is a constant rather than random. The browser needs it before anyone
+knows which passkey will answer, and it is not what keeps two passkeys apart:
+the authenticator keys the PRF with a secret of its own for each credential,
+so the same salt gives unrelated keys, and removing one passkey leaves the
+others working.
 
 The name a person gives a passkey is sealed like everything else they write,
 under `EnvelopeDomain.passkeyName` bound to the credential id.
