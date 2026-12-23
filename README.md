@@ -59,11 +59,14 @@ guessed this way.
 
 AI features are the exception to "the server never sees content". When a
 person runs one, the text it works on is sent through the server to the AI
-vendor, with names and contact details stripped first. Importing a CV from a
+vendor. Their full name is taken out first, and their contact details are not
+added. Other names, and contact details inside the text itself, can go as
+written, and a photo of a form is sent whole. Importing a CV from a
 PDF differs: the text of the CV is sent with the person's name in it, after
 the email address, phone number, location and links the app can find are
 removed. The server handles that text in memory for the duration of the request
-and does not store it.
+and does not store it. The AI vendor may keep it for a limited time to check
+for abuse.
 
 There is one limitation no format can remove: the frontend itself still
 needs to be trusted. A browser app is only as trustworthy as the code it is
